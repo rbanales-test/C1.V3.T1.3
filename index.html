@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De las Pianolas a MIDI 2.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #E2E8F0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1F2937;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Exact Coursera iframe container: 707px x 500px */
+    .coursera-frame {
+      width: 100%;
+      max-width: 707px;
+      height: 500px;
+      overflow: hidden;
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    /* High-contrast visible focus ring */
+    *:focus-visible {
+      outline: 3px solid #0056D2 !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Smooth progress bar transition */
+    #timeline-progress {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Node transition */
+    .stage-node-btn {
+      transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .stage-node-btn.active {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 4px rgba(0, 86, 210, 0.18);
+    }
+
+    /* Subtle card fade animation on era change */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .card-animate {
+      animation: fadeSlide 0.22s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <main class="coursera-frame" aria-labelledby="widget-title">
+
+    <!-- Clean Header: ONLY Title + ES / EN Toggle -->
+    <header class="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <h1 id="widget-title" class="text-[15px] sm:text-base font-bold text-[#1F2937] leading-tight truncate" data-i18n="widgetTitle">
+        De las Pianolas a MIDI 2.0
+      </h1>
+
+      <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F1F5F9] p-0.5 shrink-0" role="group" id="lang-group" aria-label="Selector de idioma">
+        <button
+          type="button"
+          id="btn-lang-es"
+          aria-pressed="true"
+          class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#0056D2] text-white transition"
+        >
+          ES
+        </button>
+        <button
+          type="button"
+          id="btn-lang-en"
+          aria-pressed="false"
+          class="px-2.5 py-1 text-[11px] font-bold rounded-md text-[#374151] hover:bg-white transition"
+        >
+          EN
+        </button>
+      </div>
+    </header>
+
+    <!-- Screen Reader Live Region -->
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Horizontal Interactive Timeline Track -->
+    <nav
+      id="timeline-nav"
+      aria-label="Línea de tiempo histórica"
+      class="bg-white border-b border-[#E2E8F0] px-6 pt-5 pb-4 shrink-0"
+    >
+      <div class="relative flex items-start justify-between">
+        <!-- Background Track Line -->
+        <div class="absolute top-4 left-6 right-6 h-1 bg-[#E2E8F0] rounded-full" aria-hidden="true"></div>
+        <!-- Active Progress Line -->
+        <div
+          id="timeline-progress"
+          class="absolute top-4 left-6 h-1 bg-[#0056D2] rounded-full"
+          style="width: 0%;"
+          aria-hidden="true"
+        ></div>
+
+        <!-- 5 Stage Nodes (Populated dynamically via JS) -->
+        <div id="timeline-nodes" role="tablist" aria-label="Etapas históricas" class="relative z-10 w-full flex items-start justify-between"></div>
+      </div>
+    </nav>
+
+    <!-- Main Detail Card Area -->
+    <section class="flex-1 px-4 py-3 flex flex-col justify-center min-h-0">
+      <article
+        id="detail-card"
+        role="tabpanel"
+        tabindex="-1"
+        aria-labelledby="stage-title"
+        class="bg-white border border-[#CBD5E1] rounded-xl p-4 shadow-xs flex flex-col justify-between gap-3 h-full max-h-[268px]"
+      >
+        <!-- Stage Header Row -->
+        <div class="flex items-start justify-between gap-3 border-b border-[#E5E7EB] pb-2.5">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span
+                id="stage-badge"
+                class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EBF3FF] text-[#0056D2] border border-[#BFDBFE]"
+              >
+                Etapa 1
+              </span>
+              <span
+                id="stage-years"
+                class="mono text-[11px] font-semibold text-[#4B5563]"
+              >
+                850 d.C. – 1930
+              </span>
+            </div>
+            <h2 id="stage-title" class="text-lg font-bold text-[#1F2937] leading-snug">
+              Automatización Mecánica
+            </h2>
+          </div>
+
+          <!-- Compact Era Mini-Icon -->
+          <div
+            id="stage-icon"
+            class="w-11 h-11 rounded-xl bg-[#EBF3FF] border border-[#BFDBFE] text-[#0056D2] flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          ></div>
+        </div>
+
+        <!-- 3-Column Comparison Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 flex-1">
+          <!-- Column 1: Control Medium -->
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0056D2] mb-1" data-i18n="lblMedium">
+              Medio de control
+            </span>
+            <p id="stage-medium" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
+          </div>
+
+          <!-- Column 2: Main Limitation -->
+          <div class="bg-[#FEF2F2]/60 border border-[#FECACA] rounded-lg p-3 flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#B91C1C] mb-1" data-i18n="lblLimit">
+              Limitación principal
+            </span>
+            <p id="stage-limit" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
+          </div>
+
+          <!-- Column 3: Key Milestone -->
+          <div class="bg-[#F0FDFA]/80 border border-[#99F6E4] rounded-lg p-3 flex flex-col">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F766E] mb-1" data-i18n="lblMilestone">
+              Hito clave
+            </span>
+            <p id="stage-milestone" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer Navigation Bar -->
+    <footer class="bg-white border-t border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <button
+        type="button"
+        id="btn-prev"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#1F2937] disabled:opacity-40 disabled:cursor-not-allowed transition"
+      >
+        <span aria-hidden="true">←</span>
+        <span data-i18n="btnPrev">Anterior</span>
+      </button>
+
+      <div class="flex items-center gap-2.5 text-center">
+        <span id="step-indicator" class="mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EBF3FF] text-[#0056D2] border border-[#BFDBFE]">
+          1 / 5
+        </span>
+        <span class="hidden sm:inline text-[11px] text-[#4B5563] font-medium" data-i18n="kbdHint">
+          Usa ← → para navegar
+        </span>
+      </div>
+
+      <button
+        type="button"
+        id="btn-next"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0056D2] hover:bg-[#00419E] text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
+      >
+        <span data-i18n="btnNext">Siguiente</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. BILINGUAL DICTIONARY (100% ES / EN COVERAGE)
+    // =========================================================================
+    const I18N = {
+      es: {
+        pageTitle: "De las Pianolas a MIDI 2.0",
+        widgetTitle: "De las Pianolas a MIDI 2.0",
+        langGroupLabel: "Selector de idioma",
+        timelineNavLabel: "Línea de tiempo histórica",
+        tablistLabel: "Etapas históricas",
+        stagePrefix: "Etapa",
+        lblMedium: "Medio de control",
+        lblLimit: "Limitación principal",
+        lblMilestone: "Hito clave",
+        btnPrev: "Anterior",
+        btnNext: "Siguiente",
+        kbdHint: "Usa ← → para navegar",
+        srLangChanged: "Idioma cambiado a español"
+      },
+      en: {
+        pageTitle: "From Player Pianos to MIDI 2.0",
+        widgetTitle: "From Player Pianos to MIDI 2.0",
+        langGroupLabel: "Language selector",
+        timelineNavLabel: "Historical timeline",
+        tablistLabel: "Historical stages",
+        stagePrefix: "Stage",
+        lblMedium: "Control medium",
+        lblLimit: "Main limitation",
+        lblMilestone: "Key milestone",
+        btnPrev: "Previous",
+        btnNext: "Next",
+        kbdHint: "Use ← → to navigate",
+        srLangChanged: "Language switched to English"
+      }
+    };
+
+    // =========================================================================
+    // 2. INLINE SVG ICONS (ONE PER HISTORICAL ERA)
+    // =========================================================================
+    const ERA_ICONS = [
+      // Stage 1: Perforated paper roll / player piano
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <rect x="4" y="3" width="16" height="18" rx="2"/>
+        <circle cx="9" cy="8" r="1.1" fill="currentColor"/>
+        <circle cx="15" cy="10" r="1.1" fill="currentColor"/>
+        <circle cx="11" cy="13" r="1.1" fill="currentColor"/>
+        <circle cx="15" cy="16" r="1.1" fill="currentColor"/>
+        <circle cx="8" cy="17" r="1.1" fill="currentColor"/>
+      </svg>`,
+      // Stage 2: Analog waveform / CV-Gate
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/>
+        <line x1="2" y1="19" x2="22" y2="19"/>
+      </svg>`,
+      // Stage 3: Microprocessor / proprietary digital chip
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <rect x="6" y="6" width="12" height="12" rx="2"/>
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+      </svg>`,
+      // Stage 4: 5-pin DIN connector (1983 MIDI 1.0)
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="7.8" cy="12" r="1.1" fill="currentColor"/>
+        <circle cx="9.2" cy="8.8" r="1.1" fill="currentColor"/>
+        <circle cx="12" cy="7.5" r="1.1" fill="currentColor"/>
+        <circle cx="14.8" cy="8.8" r="1.1" fill="currentColor"/>
+        <circle cx="16.2" cy="12" r="1.1" fill="currentColor"/>
+      </svg>`,
+      // Stage 5: Two-way network / UMP packets (MIDI 2.0)
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path d="M4 8h13m0 0l-3-3m3 3l-3 3"/>
+        <path d="M20 16H7m0 0l3-3m-3 3l3 3"/>
+      </svg>`
+    ];
+
+    // =========================================================================
+    // 3. FIVE HISTORICAL STAGES (COURSE 1 · TOPIC 1.3)
+    // =========================================================================
+    const STAGES = [
+      {
+        yearsEs: "850 d.C. – 1930",
+        yearsEn: "850 AD – 1930",
+        shortEs: "850–1930",
+        shortEn: "850–1930",
+        titleEs: "Automatización Mecánica",
+        titleEn: "Mechanical Automation",
+        mediumEs: "Aire comprimido, cilindros con púas y rollos de papel perforado",
+        mediumEn: "Air pressure, pinned cylinders, and perforated paper rolls",
+        limitEs: "Sin electricidad, voluminoso y difícil de editar tras perforar",
+        limitEn: "No electricity, bulky, and hard to edit once punched",
+        milestoneEs: "Pianolas y pianos reproductores (barra lectora neumática) codifican altura, duración y dinámica.",
+        milestoneEn: "Player and reproducing pianos (pneumatic tracker bar) encode pitch, duration, and dynamics."
+      },
+      {
+        yearsEs: "1900 – 1981",
+        yearsEn: "1900 – 1981",
+        shortEs: "1900–1981",
+        shortEn: "1900–1981",
+        titleEs: "Electrónica y Control Analógico",
+        titleEn: "Electronics & Analog Control",
+        mediumEs: "Señales eléctricas continuas y cables CV/Gate",
+        mediumEn: "Continuous electrical signals and CV/Gate cables",
+        limitEs: "Monofónico por defecto, desafinación térmica e incompatibilidad entre marcas",
+        limitEn: "Monophonic by default, thermal tuning drift, and brand incompatibility",
+        milestoneEs: "Theremin, Ondes Martenot, órgano Hammond y sintetizadores modulares (Moog, ARP, Buchla).",
+        milestoneEn: "Theremin, Ondes Martenot, Hammond organ, and modular synths (Moog, ARP, Buchla)."
+      },
+      {
+        yearsEs: "1981 – 1983",
+        yearsEn: "1981 – 1983",
+        shortEs: "1981–1983",
+        shortEn: "1981–1983",
+        titleEs: "Buses Digitales Propietarios",
+        titleEn: "Proprietary Digital Buses",
+        mediumEs: "Interfaces digitales privadas (Roland DCB, Oberheim Bus)",
+        mediumEn: "Private digital interfaces (Roland DCB, Oberheim Bus)",
+        limitEs: "Riesgo de guerra de formatos que encerraría a los músicos en una sola marca",
+        limitEn: "Risk of a format war locking musicians into a single brand",
+        milestoneEs: "Prophet-5 con memoria RAM; Dave Smith e Ikutaro Kakehashi proponen un estándar abierto.",
+        milestoneEn: "Prophet-5 with RAM presets; Dave Smith and Ikutaro Kakehashi propose an open standard."
+      },
+      {
+        yearsEs: "1983 – 1985",
+        yearsEn: "1983 – 1985",
+        shortEs: "1983–1985",
+        shortEn: "1983–1985",
+        titleEs: "Hito NAMM 1983 y MIDI 1.0",
+        titleEn: "1983 NAMM & MIDI 1.0",
+        mediumEs: "Protocolo MIDI 1.0 y conector DIN de 5 pines (31.25 kbaud)",
+        mediumEn: "MIDI 1.0 protocol and 5-pin DIN connector (31.25 kbaud)",
+        limitEs: "Un solo sentido por cable, 16 canales y resolución de 7 bits (128 pasos)",
+        limitEn: "One-way per cable, 16 channels, and 7-bit resolution (128 steps)",
+        milestoneEs: "Winter NAMM 1983 (Prophet-600 + Jupiter-6); creación de MMA y AMEI, especificación completa en 1985.",
+        milestoneEn: "Winter NAMM 1983 (Prophet-600 + Jupiter-6); MMA & AMEI formed, full spec published in 1985."
+      },
+      {
+        yearsEs: "1987 – Actualidad",
+        yearsEn: "1987 – Present",
+        shortEs: "1987–Hoy",
+        shortEn: "1987–Now",
+        titleEs: "Expansión Global y MIDI 2.0",
+        titleEn: "Global Expansion & MIDI 2.0",
+        mediumEs: "USB, RTP-MIDI, BLE-MIDI, Web MIDI y paquetes UMP (32–128 bits)",
+        mediumEn: "USB, RTP-MIDI, BLE-MIDI, Web MIDI, and UMP packets (32–128 bits)",
+        limitEs: "Convivencia entre hardware clásico de 1983 y ecosistemas modernos",
+        limitEn: "Bridging classic 1983 hardware with modern ecosystems",
+        milestoneEs: "MTC (1987), SMF (1988), GM (1991), USB (1999), MPE (2018) y MIDI 2.0 bidireccional (2020).",
+        milestoneEn: "MTC (1987), SMF (1988), GM (1991), USB (1999), MPE (2018), and two-way MIDI 2.0 (2020)."
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE & RENDER FUNCTIONS
+    // =========================================================================
+    const state = {
+      lang: "es",
+      activeIndex: 0
+    };
+
+    function announce(message) {
+      const region = document.getElementById("sr-live");
+      if (!region) return;
+      region.textContent = "";
+      setTimeout(() => {
+        region.textContent = message;
+      }, 20);
+    }
+
+    function renderNodes() {
+      const container = document.getElementById("timeline-nodes");
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+      container.innerHTML = "";
+
+      STAGES.forEach((stage, idx) => {
+        const isActive = idx === state.activeIndex;
+        const isPast = idx < state.activeIndex;
+        const yearsShort = isEs ? stage.shortEs : stage.shortEn;
+        const title = isEs ? stage.titleEs : stage.titleEn;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex flex-col items-center w-20 sm:w-24";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `stage-tab-${idx}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", isActive);
+        btn.setAttribute("aria-controls", "detail-card");
+        btn.setAttribute("aria-label", `${t.stagePrefix} ${idx + 1} (${isEs ? stage.yearsEs : stage.yearsEn}): ${title}`);
+        btn.tabIndex = isActive ? 0 : -1;
+
+        btn.className = `stage-node-btn w-9 h-9 rounded-full border-2 flex items-center justify-center text-xs font-bold cursor-pointer ${
+          isActive
+            ? "active bg-[#0056D2] border-[#0056D2] text-white"
+            : isPast
+            ? "bg-[#EBF3FF] border-[#0056D2] text-[#0056D2]"
+            : "bg-white border-[#94A3B8] text-[#4B5563] hover:border-[#0056D2]"
+        }`;
+        btn.textContent = String(idx + 1);
+
+        btn.addEventListener("click", () => selectStage(idx, false));
+        btn.addEventListener("keydown", (e) => handleTimelineKeydown(e, idx));
+
+        const yearLabel = document.createElement("span");
+        yearLabel.className = `mono text-[10px] mt-2 text-center leading-tight select-none ${
+          isActive ? "font-bold text-[#0056D2]" : "font-medium text-[#4B5563]"
+        }`;
+        yearLabel.textContent = yearsShort;
+        yearLabel.setAttribute("aria-hidden", "true");
+
+        wrapper.appendChild(btn);
+        wrapper.appendChild(yearLabel);
+        container.appendChild(wrapper);
+      });
+
+      // Update active progress line width
+      const pct = (state.activeIndex / (STAGES.length - 1)) * 86;
+      const progress = document.getElementById("timeline-progress");
+      if (progress) {
+        progress.style.width = `${pct}%`;
+      }
+    }
+
+    function renderDetailCard(shouldAnimate = false) {
+      const stage = STAGES[state.activeIndex];
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+
+      const card = document.getElementById("detail-card");
+      card.setAttribute("aria-labelledby", "stage-title");
+
+      if (shouldAnimate) {
+        card.classList.remove("card-animate");
+        void card.offsetWidth;
+        card.classList.add("card-animate");
+      }
+
+      document.getElementById("stage-badge").textContent = `${t.stagePrefix} ${state.activeIndex + 1}`;
+      document.getElementById("stage-years").textContent = isEs ? stage.yearsEs : stage.yearsEn;
+      document.getElementById("stage-title").textContent = isEs ? stage.titleEs : stage.titleEn;
+      document.getElementById("stage-icon").innerHTML = ERA_ICONS[state.activeIndex];
+      document.getElementById("stage-medium").textContent = isEs ? stage.mediumEs : stage.mediumEn;
+      document.getElementById("stage-limit").textContent = isEs ? stage.limitEs : stage.limitEn;
+      document.getElementById("stage-milestone").textContent = isEs ? stage.milestoneEs : stage.milestoneEn;
+
+      // Footer controls state
+      document.getElementById("step-indicator").textContent = `${state.activeIndex + 1} / ${STAGES.length}`;
+      document.getElementById("btn-prev").disabled = state.activeIndex === 0;
+      document.getElementById("btn-next").disabled = state.activeIndex === STAGES.length - 1;
+    }
+
+    function selectStage(index, moveFocus = false) {
+      if (index < 0 || index >= STAGES.length) return;
+      state.activeIndex = index;
+      renderNodes();
+      renderDetailCard(true);
+
+      if (moveFocus) {
+        document.getElementById(`stage-tab-${index}`)?.focus();
+      }
+
+      const stage = STAGES[index];
+      const isEs = state.lang === "es";
+      const t = I18N[state.lang];
+      announce(
+        `${t.stagePrefix} ${index + 1} / ${STAGES.length}: ${isEs ? stage.titleEs : stage.titleEn} (${isEs ? stage.yearsEs : stage.yearsEn}). ${isEs ? stage.milestoneEs : stage.milestoneEn}`
+      );
+    }
+
+    function handleTimelineKeydown(e, currentIdx) {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectStage(Math.min(STAGES.length - 1, currentIdx + 1), true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectStage(Math.max(0, currentIdx - 1), true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        selectStage(0, true);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        selectStage(STAGES.length - 1, true);
+      }
+    }
+
+    // Global Arrow Left/Right support when not on a form control
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectStage(Math.min(STAGES.length - 1, state.activeIndex + 1), false);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectStage(Math.max(0, state.activeIndex - 1), false);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        selectStage(0, false);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        selectStage(STAGES.length - 1, false);
+      }
+    });
+
+    // Prev / Next buttons
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      selectStage(state.activeIndex - 1, false);
+    });
+    document.getElementById("btn-next").addEventListener("click", () => {
+      selectStage(state.activeIndex + 1, false);
+    });
+
+    // =========================================================================
+    // 5. LIVE ES / EN LANGUAGE SWITCHER
+    // =========================================================================
+    function applyLanguage(lang) {
+      state.lang = lang;
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.title = t.pageTitle;
+      document.getElementById("lang-group").setAttribute("aria-label", t.langGroupLabel);
+      document.getElementById("timeline-nav").setAttribute("aria-label", t.timelineNavLabel);
+      document.getElementById("timeline-nodes").setAttribute("aria-label", t.tablistLabel);
+
+      const btnEs = document.getElementById("btn-lang-es");
+      const btnEn = document.getElementById("btn-lang-en");
+
+      btnEs.setAttribute("aria-pressed", lang === "es");
+      btnEs.className = lang === "es"
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#0056D2] text-white transition"
+        : "px-2.5 py-1 text-[11px] font-bold rounded-md text-[#374151] hover:bg-white transition";
+
+      btnEn.setAttribute("aria-pressed", lang === "en");
+      btnEn.className = lang === "en"
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#0056D2] text-white transition"
+        : "px-2.5 py-1 text-[11px] font-bold rounded-md text-[#374151] hover:bg-white transition";
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t[key]) el.textContent = t[key];
+      });
+
+      renderNodes();
+      renderDetailCard(false);
+      announce(t.srLangChanged);
+    }
+
+    document.getElementById("btn-lang-es").addEventListener("click", () => applyLanguage("es"));
+    document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
+
+    // Boot in Spanish by default
+    applyLanguage("es");
+  </script>
+</body>
+</html>
