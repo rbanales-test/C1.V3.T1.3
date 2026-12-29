@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>De las Pianolas a MIDI 2.0</title>
+  <title>From Player Pianos to MIDI 2.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,23 +84,23 @@
     <!-- Clean Header: ONLY Title + ES / EN Toggle -->
     <header class="bg-white border-b border-[#CBD5E1] px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
       <h1 id="widget-title" class="text-[15px] sm:text-base font-bold text-[#1F2937] leading-tight truncate" data-i18n="widgetTitle">
-        De las Pianolas a MIDI 2.0
+        From Player Pianos to MIDI 2.0
       </h1>
 
-      <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F1F5F9] p-0.5 shrink-0" role="group" id="lang-group" aria-label="Selector de idioma">
+      <div class="inline-flex rounded-lg border border-[#CBD5E1] bg-[#F1F5F9] p-0.5 shrink-0" role="group" id="lang-group" aria-label="Language selector">
         <button
           type="button"
           id="btn-lang-es"
-          aria-pressed="true"
-          class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#0056D2] text-white transition"
+          aria-pressed="false"
+          class="px-2.5 py-1 text-[11px] font-bold rounded-md text-[#374151] hover:bg-white transition"
         >
           ES
         </button>
         <button
           type="button"
           id="btn-lang-en"
-          aria-pressed="false"
-          class="px-2.5 py-1 text-[11px] font-bold rounded-md text-[#374151] hover:bg-white transition"
+          aria-pressed="true"
+          class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-[#0056D2] text-white transition"
         >
           EN
         </button>
@@ -113,8 +113,8 @@
     <!-- Horizontal Interactive Timeline Track -->
     <nav
       id="timeline-nav"
-      aria-label="Línea de tiempo histórica"
-      class="bg-white border-b border-[#E2E8F0] px-6 pt-5 pb-4 shrink-0"
+      aria-label="Historical timeline"
+      class="bg-white border-b border-[#E2E8F0] px-5 pt-5 pb-4 shrink-0"
     >
       <div class="relative flex items-start justify-between">
         <!-- Background Track Line -->
@@ -127,8 +127,8 @@
           aria-hidden="true"
         ></div>
 
-        <!-- 5 Stage Nodes (Populated dynamically via JS) -->
-        <div id="timeline-nodes" role="tablist" aria-label="Etapas históricas" class="relative z-10 w-full flex items-start justify-between"></div>
+        <!-- 6 Stage Nodes (Populated dynamically via JS) -->
+        <div id="timeline-nodes" role="tablist" aria-label="Historical stages" class="relative z-10 w-full flex items-start justify-between"></div>
       </div>
     </nav>
 
@@ -149,17 +149,17 @@
                 id="stage-badge"
                 class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#EBF3FF] text-[#0056D2] border border-[#BFDBFE]"
               >
-                Etapa 1
+                Stage 1
               </span>
               <span
                 id="stage-years"
                 class="mono text-[11px] font-semibold text-[#4B5563]"
               >
-                850 d.C. – 1930
+                850 AD – 1930
               </span>
             </div>
             <h2 id="stage-title" class="text-lg font-bold text-[#1F2937] leading-snug">
-              Automatización Mecánica
+              Mechanical Automation
             </h2>
           </div>
 
@@ -176,7 +176,7 @@
           <!-- Column 1: Control Medium -->
           <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 flex flex-col">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#0056D2] mb-1" data-i18n="lblMedium">
-              Medio de control
+              Control medium
             </span>
             <p id="stage-medium" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
           </div>
@@ -184,7 +184,7 @@
           <!-- Column 2: Main Limitation -->
           <div class="bg-[#FEF2F2]/60 border border-[#FECACA] rounded-lg p-3 flex flex-col">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#B91C1C] mb-1" data-i18n="lblLimit">
-              Limitación principal
+              Main limitation
             </span>
             <p id="stage-limit" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
           </div>
@@ -192,7 +192,7 @@
           <!-- Column 3: Key Milestone -->
           <div class="bg-[#F0FDFA]/80 border border-[#99F6E4] rounded-lg p-3 flex flex-col">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F766E] mb-1" data-i18n="lblMilestone">
-              Hito clave
+              Key milestone
             </span>
             <p id="stage-milestone" class="text-xs font-medium text-[#1F2937] leading-relaxed"></p>
           </div>
@@ -208,15 +208,15 @@
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[#1F2937] disabled:opacity-40 disabled:cursor-not-allowed transition"
       >
         <span aria-hidden="true">←</span>
-        <span data-i18n="btnPrev">Anterior</span>
+        <span data-i18n="btnPrev">Previous</span>
       </button>
 
       <div class="flex items-center gap-2.5 text-center">
         <span id="step-indicator" class="mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EBF3FF] text-[#0056D2] border border-[#BFDBFE]">
-          1 / 5
+          1 / 6
         </span>
         <span class="hidden sm:inline text-[11px] text-[#4B5563] font-medium" data-i18n="kbdHint">
-          Usa ← → para navegar
+          Use ← → to navigate
         </span>
       </div>
 
@@ -225,7 +225,7 @@
         id="btn-next"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0056D2] hover:bg-[#00419E] text-white disabled:opacity-40 disabled:cursor-not-allowed transition"
       >
-        <span data-i18n="btnNext">Siguiente</span>
+        <span data-i18n="btnNext">Next</span>
         <span aria-hidden="true">→</span>
       </button>
     </footer>
@@ -301,7 +301,14 @@
         <circle cx="14.8" cy="8.8" r="1.1" fill="currentColor"/>
         <circle cx="16.2" cy="12" r="1.1" fill="currentColor"/>
       </svg>`,
-      // Stage 5: Two-way network / UMP packets (MIDI 2.0)
+      // Stage 5: File / USB expansion (1987–1999)
+      `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="13" y2="17"/>
+      </svg>`,
+      // Stage 6: Two-way network / UMP packets (2000–Present / MIDI 2.0)
       `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
         <path d="M4 8h13m0 0l-3-3m3 3l-3 3"/>
         <path d="M20 16H7m0 0l3-3m-3 3l3 3"/>
@@ -309,7 +316,7 @@
     ];
 
     // =========================================================================
-    // 3. FIVE HISTORICAL STAGES (COURSE 1 · TOPIC 1.3)
+    // 3. SIX HISTORICAL STAGES (COURSE 1 · TOPIC 1.3)
     // =========================================================================
     const STAGES = [
       {
@@ -369,18 +376,32 @@
         milestoneEn: "Winter NAMM 1983 (Prophet-600 + Jupiter-6); MMA & AMEI formed, full spec published in 1985."
       },
       {
-        yearsEs: "1987 – Actualidad",
-        yearsEn: "1987 – Present",
-        shortEs: "1987–Hoy",
-        shortEn: "1987–Now",
-        titleEs: "Expansión Global y MIDI 2.0",
-        titleEn: "Global Expansion & MIDI 2.0",
-        mediumEs: "USB, RTP-MIDI, BLE-MIDI, Web MIDI y paquetes UMP (32–128 bits)",
-        mediumEn: "USB, RTP-MIDI, BLE-MIDI, Web MIDI, and UMP packets (32–128 bits)",
+        yearsEs: "1987 – 1999",
+        yearsEn: "1987 – 1999",
+        shortEs: "1987–1999",
+        shortEn: "1987–1999",
+        titleEs: "Expansión Digital y Estándares",
+        titleEn: "Digital Expansion & Standards",
+        mediumEs: "Archivos .mid (SMF), tablas GM y primeros cables virtuales USB MIDI",
+        mediumEn: ".mid files (SMF), GM sound maps, and early USB MIDI virtual cables",
+        limitEs: "Resolución de 7 bits y comunicación unidireccional en hardware heredado",
+        limitEn: "7-bit resolution and one-way communication on legacy hardware",
+        milestoneEs: "MTC (1987), SMF (1988), General MIDI (1991) y USB MIDI 1.0 / GM2 (1999).",
+        milestoneEn: "MTC (1987), SMF (1988), General MIDI (1991), and USB MIDI 1.0 / GM2 (1999)."
+      },
+      {
+        yearsEs: "2000 – Actualidad",
+        yearsEn: "2000 – Present",
+        shortEs: "2000–Hoy",
+        shortEn: "2000–Now",
+        titleEs: "Inalámbrico, MPE y MIDI 2.0",
+        titleEn: "Wireless, MPE & MIDI 2.0",
+        mediumEs: "RTP-MIDI, Web MIDI, BLE-MIDI y paquetes UMP (32–128 bits)",
+        mediumEn: "RTP-MIDI, Web MIDI, BLE-MIDI, and UMP packets (32–128 bits)",
         limitEs: "Convivencia entre hardware clásico de 1983 y ecosistemas modernos",
         limitEn: "Bridging classic 1983 hardware with modern ecosystems",
-        milestoneEs: "MTC (1987), SMF (1988), GM (1991), USB (1999), MPE (2018) y MIDI 2.0 bidireccional (2020).",
-        milestoneEn: "MTC (1987), SMF (1988), GM (1991), USB (1999), MPE (2018), and two-way MIDI 2.0 (2020)."
+        milestoneEs: "RTP-MIDI (2005), Web MIDI (2014), BLE-MIDI (2015), MPE (2018) y MIDI 2.0 bidireccional (2020).",
+        milestoneEn: "RTP-MIDI (2005), Web MIDI (2014), BLE-MIDI (2015), MPE (2018), and two-way MIDI 2.0 (2020)."
       }
     ];
 
@@ -388,7 +409,7 @@
     // 4. STATE & RENDER FUNCTIONS
     // =========================================================================
     const state = {
-      lang: "es",
+      lang: "en",
       activeIndex: 0
     };
 
@@ -414,7 +435,7 @@
         const title = isEs ? stage.titleEs : stage.titleEn;
 
         const wrapper = document.createElement("div");
-        wrapper.className = "flex flex-col items-center w-20 sm:w-24";
+        wrapper.className = "flex flex-col items-center w-16 sm:w-20";
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -438,7 +459,7 @@
         btn.addEventListener("keydown", (e) => handleTimelineKeydown(e, idx));
 
         const yearLabel = document.createElement("span");
-        yearLabel.className = `mono text-[10px] mt-2 text-center leading-tight select-none ${
+        yearLabel.className = `mono text-[10px] mt-2 text-center leading-tight select-none whitespace-nowrap ${
           isActive ? "font-bold text-[#0056D2]" : "font-medium text-[#4B5563]"
         }`;
         yearLabel.textContent = yearsShort;
@@ -450,7 +471,7 @@
       });
 
       // Update active progress line width
-      const pct = (state.activeIndex / (STAGES.length - 1)) * 86;
+      const pct = (state.activeIndex / (STAGES.length - 1)) * 88;
       const progress = document.getElementById("timeline-progress");
       if (progress) {
         progress.style.width = `${pct}%`;
@@ -584,8 +605,8 @@
     document.getElementById("btn-lang-es").addEventListener("click", () => applyLanguage("es"));
     document.getElementById("btn-lang-en").addEventListener("click", () => applyLanguage("en"));
 
-    // Boot in Spanish by default
-    applyLanguage("es");
+    // Boot in English by default
+    applyLanguage("en");
   </script>
 </body>
 </html>
